@@ -1,0 +1,22 @@
+@baseUrl = http://localhost:8080
+
+### Health (se tiver)
+GET {{baseUrl}}/q/health
+
+### List Products
+GET {{baseUrl}}/products
+
+### Get Product by Id
+GET {{baseUrl}}/products/1
+
+### List Raw Materials
+GET {{baseUrl}}/raw-materials
+
+### Get Raw Material by Id
+GET {{baseUrl}}/raw-materials/1
+
+### List Materials of a Product (association)
+GET {{baseUrl}}/products/1/materials
+
+### Production Suggestions (RF004)
+GET {{baseUrl}}/production/suggestions

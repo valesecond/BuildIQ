@@ -1,0 +1,7 @@
+@baseUrl = http://localhost:8080
+
+### Delete Product (RF001)
+DELETE {{baseUrl}}/products/1
+
+### Delete Raw Material (RF002)
+DELETE {{baseUrl}}/raw-materials/1

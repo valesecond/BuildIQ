@@ -1,0 +1,21 @@
+@baseUrl = http://localhost:8080
+
+### Create Raw Material (RF002)
+POST {{baseUrl}}/raw-materials
+Content-Type: application/json
+
+{
+  "code": "STEEL",
+  "name": "Steel",
+  "stockQuantity": 100
+}
+
+### Create Product (RF001)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "code": "DESK",
+  "name": "Office Desk",
+  "price": 500
+}

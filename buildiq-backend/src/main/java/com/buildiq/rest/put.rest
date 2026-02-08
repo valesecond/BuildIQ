@@ -1,0 +1,44 @@
+@baseUrl = http://localhost:8080
+
+
+###
+PUT {{baseUrl}}/products/1
+Content-Type: application/json
+
+{
+  "code": "DESK",
+  "name": "Office Desk (Updated)",
+  "price": 550
+}
+
+
+### 
+PUT {{baseUrl}}/raw-materials/1
+Content-Type: application/json
+
+{
+  "code": "STEEL",
+  "name": "Steel (Updated)",
+  "stockQuantity": 120
+}
+
+### Set/Replace Product Materials (RF003) - replaces ALL materials for product 1
+PUT {{baseUrl}}/products/1/materials
+Content-Type: application/json
+
+[
+  {
+    "rawMaterialId": 1,
+    "requiredQuantity": 10
+  },
+  {
+    "rawMaterialId": 2,
+    "requiredQuantity": 5
+  }
+]
+
+### Clear all materials for product 1 (RF003)
+PUT {{baseUrl}}/products/1/materials
+Content-Type: application/json
+
+[]
