@@ -25,12 +25,12 @@ import type {
 } from "../features/productMaterials/productMaterialsTypes";
 import type { RawMaterial } from "../features/rawMaterials/rawMaterialsTypes";
 
-// props do dialog
+// dialog props
 type Props = {
   open: boolean;
   onClose: () => void;
   product: { id: number; name: string; code: string } | null;
-  rawMaterials: RawMaterial[]; // vem do /raw-materials (já carregado na tela)
+  rawMaterials: RawMaterial[]; // loaded from /raw-materials
 };
 
 export default function ProductMaterialsDialog({ open, onClose, product, rawMaterials }: Props) {
@@ -55,7 +55,7 @@ export default function ProductMaterialsDialog({ open, onClose, product, rawMate
     return !!selectedRm && !Number.isNaN(q) && q > 0;
   }, [selectedRm, qty]);
 
-  // carregar materiais do produto ao abrir
+  // load product materials when opening
   useEffect(() => {
     if (!open || !product?.id) return;
 
@@ -83,7 +83,7 @@ export default function ProductMaterialsDialog({ open, onClose, product, rawMate
 
     const q = Number(qty);
 
-    // se já existe, soma (UX melhor)
+    // if it already exists, add quantities (better UX)
     const existing = items.find((it) => it.rawMaterialId === selectedRm.id);
     if (existing) {
       setItems((prev) =>
@@ -119,7 +119,7 @@ export default function ProductMaterialsDialog({ open, onClose, product, rawMate
       setError(null);
       setSaving(true);
 
-      // backend espera lista inteira (substitui tudo)
+      // backend expects full list (replace all)
       const payload: ProductMaterialUpsertRequest[] = items.map((it) => ({
         rawMaterialId: it.rawMaterialId,
         requiredQuantity: it.requiredQuantity,
@@ -137,7 +137,7 @@ export default function ProductMaterialsDialog({ open, onClose, product, rawMate
     }
   }
 
-  const title = product ? `Receita • ${product.name}` : "Receita";
+  const title = product ? `Recipe • ${product.name}` : "Recipe";
 
   return (
     <Dialog open={open} onClose={saving ? undefined : onClose} fullWidth maxWidth="md">
@@ -148,7 +148,7 @@ export default function ProductMaterialsDialog({ open, onClose, product, rawMate
           </Typography>
           {product ? (
             <Typography variant="body2" color="text.secondary">
-              Código: <strong>{product.code}</strong> • Defina as matérias-primas necessárias por unidade do produto.
+              Code: <strong>{product.code}</strong> • Define required raw materials per unit.
             </Typography>
           ) : null}
         </Stack>
@@ -158,11 +158,11 @@ export default function ProductMaterialsDialog({ open, onClose, product, rawMate
         <Stack spacing={2}>
           {error ? <Alert severity="error">{error}</Alert> : null}
 
-          {/* Form adicionar */}
+          {/* Add form */}
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="stretch">
             <TextField
               select
-              label="Matéria-prima"
+              label="Raw material"
               value={rmId}
               onChange={(e) => setRmId(e.target.value)}
               size="small"
@@ -170,7 +170,7 @@ export default function ProductMaterialsDialog({ open, onClose, product, rawMate
             >
               {rawMaterials.length === 0 ? (
                 <MenuItem disabled value="">
-                  Nenhuma matéria-prima cadastrada
+                  No raw materials available
                 </MenuItem>
               ) : (
                 rawMaterials.map((rm) => (
@@ -182,13 +182,13 @@ export default function ProductMaterialsDialog({ open, onClose, product, rawMate
             </TextField>
 
             <TextField
-              label="Qtd necessária"
+              label="Required quantity"
               value={qty}
               onChange={(e) => setQty(e.target.value)}
               inputMode="decimal"
               size="small"
               fullWidth
-              placeholder="Ex: 5"
+              placeholder="e.g., 5"
             />
 
             <Button
@@ -197,16 +197,16 @@ export default function ProductMaterialsDialog({ open, onClose, product, rawMate
               disabled={!canAdd || loading}
               sx={{ minWidth: 140 }}
             >
-              Adicionar
+              Add
             </Button>
           </Stack>
 
           <Divider />
 
-          {/* Lista */}
+          {/* List */}
           <Stack spacing={1}>
             <Stack direction="row" alignItems="center" justifyContent="space-between">
-              <Typography fontWeight={800}>Materiais do produto</Typography>
+              <Typography fontWeight={800}>Product materials</Typography>
               <Chip label={`${items.length} item(s)`} />
             </Stack>
 
@@ -216,7 +216,7 @@ export default function ProductMaterialsDialog({ open, onClose, product, rawMate
               </Box>
             ) : items.length === 0 ? (
               <Alert severity="info">
-                Nenhum material associado ainda. Adicione ao menos 1 matéria-prima.
+                No materials added yet. Add at least one raw material.
               </Alert>
             ) : (
               <Stack spacing={1}>
@@ -240,14 +240,31 @@ export default function ProductMaterialsDialog({ open, onClose, product, rawMate
                       <Box>
                         <Typography fontWeight={800}>{it.rawMaterialName}</Typography>
                         <Typography variant="body2" color="text.secondary">
-                          Qtd por unidade: <strong>{it.requiredQuantity}</strong>
+                          Required per unit
                         </Typography>
                       </Box>
 
                       <Stack direction="row" alignItems="center" gap={1}>
-                        <Chip label={`${it.requiredQuantity}`} />
+                        <TextField
+                          label="Qty"
+                          value={String(it.requiredQuantity)}
+                          onChange={(e) => {
+                            const next = Number(e.target.value);
+                            if (Number.isNaN(next) || next <= 0) return;
+                            setItems((prev) =>
+                              prev.map((item) =>
+                                item.rawMaterialId === it.rawMaterialId
+                                  ? { ...item, requiredQuantity: next }
+                                  : item,
+                              ),
+                            );
+                          }}
+                          size="small"
+                          inputMode="decimal"
+                          sx={{ width: 120 }}
+                        />
                         <IconButton
-                          aria-label="Remover"
+                          aria-label="Remove material"
                           onClick={() => removeItem(it.rawMaterialId)}
                         >
                           <DeleteOutlineIcon />
@@ -263,10 +280,10 @@ export default function ProductMaterialsDialog({ open, onClose, product, rawMate
 
       <DialogActions sx={{ p: 2 }}>
         <Button onClick={onClose} disabled={saving}>
-          Cancelar
+          Cancel
         </Button>
         <Button variant="contained" onClick={onSave} disabled={saving || loading}>
-          {saving ? <CircularProgress size={20} /> : "Salvar Receita"}
+          {saving ? <CircularProgress size={20} /> : "Save recipe"}
         </Button>
       </DialogActions>
     </Dialog>
