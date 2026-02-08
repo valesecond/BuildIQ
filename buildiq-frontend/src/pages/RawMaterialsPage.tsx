@@ -7,13 +7,25 @@ import {
   CardContent,
   Chip,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Divider,
+  IconButton,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 
-import { addRawMaterial, loadRawMaterials } from "../features/rawMaterials/rawMaterialsSlice";
+import {
+  addRawMaterial,
+  editRawMaterial,
+  loadRawMaterials,
+  removeRawMaterial,
+} from "../features/rawMaterials/rawMaterialsSlice";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 
 export default function RawMaterialsPage() {
@@ -23,6 +35,11 @@ export default function RawMaterialsPage() {
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [stockQuantity, setStockQuantity] = useState("");
+  const [editOpen, setEditOpen] = useState(false);
+  const [editId, setEditId] = useState<number | null>(null);
+  const [editCode, setEditCode] = useState("");
+  const [editName, setEditName] = useState("");
+  const [editStock, setEditStock] = useState("");
 
   useEffect(() => {
     dispatch(loadRawMaterials());
@@ -32,6 +49,16 @@ export default function RawMaterialsPage() {
     const q = Number(stockQuantity);
     return code.trim().length > 0 && name.trim().length > 0 && !Number.isNaN(q) && q >= 0;
   }, [code, name, stockQuantity]);
+
+  const canSaveEdit = useMemo(() => {
+    const q = Number(editStock);
+    return (
+      editCode.trim().length > 0 &&
+      editName.trim().length > 0 &&
+      !Number.isNaN(q) &&
+      q >= 0
+    );
+  }, [editCode, editName, editStock]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -57,7 +84,7 @@ export default function RawMaterialsPage() {
           Raw Materials
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          Manage raw materials and current stock.
+          Manage raw materials and current stock levels.
         </Typography>
       </Box>
 
@@ -103,8 +130,8 @@ export default function RawMaterialsPage() {
 
             {!canSubmit && (code || name || stockQuantity) ? (
               <Alert severity="info">
-                Fill <strong>code</strong>, <strong>name</strong> and a valid <strong>stock</strong>
-                .
+                Fill <strong>code</strong>, <strong>name</strong> and a valid{" "}
+                <strong>stock quantity</strong>.
               </Alert>
             ) : null}
 
@@ -148,13 +175,88 @@ export default function RawMaterialsPage() {
                       {rm.code}
                     </Typography>
                   </Box>
-                  <Chip label={`Stock: ${rm.stockQuantity}`} />
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <Chip label={`Stock: ${rm.stockQuantity}`} />
+                    <IconButton
+                      aria-label="Edit raw material"
+                      onClick={() => {
+                        setEditId(Number(rm.id));
+                        setEditCode(rm.code ?? "");
+                        setEditName(rm.name ?? "");
+                        setEditStock(String(rm.stockQuantity ?? ""));
+                        setEditOpen(true);
+                      }}
+                    >
+                      <EditOutlinedIcon />
+                    </IconButton>
+                    <IconButton
+                      aria-label="Delete raw material"
+                      onClick={() => dispatch(removeRawMaterial(Number(rm.id)))}
+                    >
+                      <DeleteOutlineIcon />
+                    </IconButton>
+                  </Stack>
                 </Box>
               ))}
             </Stack>
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={editOpen} onClose={() => setEditOpen(false)} fullWidth maxWidth="sm">
+        <DialogTitle>Edit raw material</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ mt: 1 }}>
+            <TextField
+              label="Code"
+              value={editCode}
+              onChange={(e) => setEditCode(e.target.value)}
+              size="small"
+              fullWidth
+            />
+            <TextField
+              label="Name"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              size="small"
+              fullWidth
+            />
+            <TextField
+              label="Stock Quantity"
+              value={editStock}
+              onChange={(e) => setEditStock(e.target.value)}
+              inputMode="decimal"
+              size="small"
+              fullWidth
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setEditOpen(false)}>Cancel</Button>
+          <Button
+            variant="contained"
+            onClick={async () => {
+              if (!editId) return;
+              if (!canSaveEdit) return;
+              await dispatch(
+                editRawMaterial({
+                  id: editId,
+                  changes: {
+                    id: editId,
+                    code: editCode.trim(),
+                    name: editName.trim(),
+                    stockQuantity: Number(editStock),
+                  },
+                }),
+              );
+              setEditOpen(false);
+            }}
+            disabled={!canSaveEdit}
+          >
+            Save
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Stack>
   );
 }

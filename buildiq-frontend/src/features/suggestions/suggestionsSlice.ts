@@ -10,6 +10,7 @@ export const loadSuggestions = createAsyncThunk("suggestions/load", async () => 
 
 const initialState: SuggestionsState = {
   items: [],
+  totalValue: 0,
   status: "idle",
   error: null,
 };
@@ -27,6 +28,7 @@ const suggestionsSlice = createSlice({
       .addCase(loadSuggestions.fulfilled, (state, action) => {
         state.status = "succeeded";
         state.items = action.payload?.items ?? [];
+        state.totalValue = action.payload?.totalValue ?? 0;
       })
       .addCase(loadSuggestions.rejected, (state, action) => {
         state.status = "failed";

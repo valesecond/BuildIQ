@@ -2,9 +2,9 @@ import { Link as RouterLink, useLocation } from "react-router-dom";
 import { AppBar, Box, Button, Toolbar, Typography, useTheme } from "@mui/material";
 
 const navLinks = [
-  { to: "/products", label: "Produtos" },
-  { to: "/raw-materials", label: "Matérias-primas" },
-  { to: "/suggestions", label: "Sugestões de Produção" },
+  { to: "/products", label: "Products" },
+  { to: "/raw-materials", label: "Raw Materials" },
+  { to: "/suggestions", label: "Production Suggestions" },
 ];
 
 export default function NavBar() {
@@ -27,14 +27,14 @@ export default function NavBar() {
           minHeight: 64,
         }}
       >
-        {/* Logo / Marca */}
+        {/* Logo / Brand */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <Typography variant="h6" fontWeight={800} color="primary" sx={{ letterSpacing: 0.5 }}>
             BuildIQ
           </Typography>
         </Box>
 
-        {/* Navegação */}
+        {/* Navigation */}
         <Box sx={{ display: "flex", gap: 1 }}>
           {navLinks.map((link) => {
             const active = location.pathname === link.to;

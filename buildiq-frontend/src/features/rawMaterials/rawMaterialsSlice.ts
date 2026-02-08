@@ -1,6 +1,11 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
-import { createRawMaterial, fetchRawMaterials } from "./rawMaterialsApi";
+import {
+  createRawMaterial,
+  deleteRawMaterial,
+  fetchRawMaterials,
+  updateRawMaterial,
+} from "./rawMaterialsApi";
 import type { RawMaterial, RawMaterialsState } from "./rawMaterialsTypes";
 
 export const loadRawMaterials = createAsyncThunk("rawMaterials/load", async () => {
@@ -11,6 +16,19 @@ export const loadRawMaterials = createAsyncThunk("rawMaterials/load", async () =
 export const addRawMaterial = createAsyncThunk("rawMaterials/add", async (payload: RawMaterial) => {
   const res = await createRawMaterial(payload);
   return res.data;
+});
+
+export const editRawMaterial = createAsyncThunk(
+  "rawMaterials/edit",
+  async ({ id, changes }: { id: number; changes: RawMaterial }) => {
+    const res = await updateRawMaterial(id, changes);
+    return res.data;
+  },
+);
+
+export const removeRawMaterial = createAsyncThunk("rawMaterials/remove", async (id: number) => {
+  await deleteRawMaterial(id);
+  return id;
 });
 
 const initialState: RawMaterialsState = {
@@ -39,6 +57,15 @@ const rawMaterialsSlice = createSlice({
       })
       .addCase(addRawMaterial.fulfilled, (state, action) => {
         if (action.payload) state.items.push(action.payload);
+      })
+      .addCase(editRawMaterial.fulfilled, (state, action) => {
+        const idx = state.items.findIndex((item) => item.id === action.payload?.id);
+        if (idx >= 0 && action.payload) {
+          state.items[idx] = action.payload;
+        }
+      })
+      .addCase(removeRawMaterial.fulfilled, (state, action) => {
+        state.items = state.items.filter((item) => item.id !== action.payload);
       });
   },
 });

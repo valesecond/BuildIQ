@@ -17,7 +17,7 @@ import { loadSuggestions } from "../features/suggestions/suggestionsSlice";
 
 export default function SuggestionsPage() {
   const dispatch = useAppDispatch();
-  const { items, status, error } = useAppSelector((s) => s.suggestions);
+  const { items, status, error, totalValue } = useAppSelector((s) => s.suggestions);
 
   useEffect(() => {
     dispatch(loadSuggestions());
@@ -29,10 +29,10 @@ export default function SuggestionsPage() {
     <Stack spacing={2}>
       <Box>
         <Typography variant="h4" fontWeight={700}>
-          Sugestões de Produção
+          Production Suggestions
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          Quantidade sugerida por produto com base no estoque de matérias-primas.
+          Suggested production quantities based on available raw material stock.
         </Typography>
       </Box>
 
@@ -41,7 +41,7 @@ export default function SuggestionsPage() {
           <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
             <Stack direction="row" gap={1} alignItems="center">
               <Typography variant="h6" fontWeight={700}>
-                Resultado
+                Results
               </Typography>
               <Chip label={`${items.length} item(s)`} />
             </Stack>
@@ -51,7 +51,7 @@ export default function SuggestionsPage() {
               onClick={() => dispatch(loadSuggestions())}
               disabled={isLoading}
             >
-              {isLoading ? <CircularProgress size={20} /> : "Atualizar"}
+              {isLoading ? <CircularProgress size={20} /> : "Refresh"}
             </Button>
           </Stack>
 
@@ -61,7 +61,7 @@ export default function SuggestionsPage() {
 
           {status === "succeeded" && items.length === 0 ? (
             <Alert severity="info">
-              Nenhuma sugestão disponível. Cadastre produtos e associe matérias-primas.
+              No suggestions available. Add products and link raw materials first.
             </Alert>
           ) : null}
 
@@ -84,13 +84,21 @@ export default function SuggestionsPage() {
                   <Box>
                     <Typography fontWeight={800}>{it.productName}</Typography>
                     <Typography variant="body2" color="text.secondary">
-                      Produzir: {it.suggestedQuantity} unidade(s)
+                      Produce: {it.suggestedQuantity} unit(s) • Unit price: ${it.unitPrice}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      Total value: ${it.totalValue}
                     </Typography>
                   </Box>
 
                   <Chip label={`${it.suggestedQuantity}`} />
                 </Box>
               ))}
+              <Divider sx={{ my: 1 }} />
+              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <Typography fontWeight={700}>Overall value</Typography>
+                <Chip color="primary" label={`$${totalValue}`} />
+              </Box>
             </Stack>
           ) : null}
         </CardContent>
